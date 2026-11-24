@@ -14,22 +14,27 @@
 # silently drop the shading in the dispersion scatters; pdftops flattens it
 # instead. The plotting scripts now write PDF only.
 #
+# Every format, the PDF master included, goes to one flat folder shared with the DICE figures
+# (~/GrASE/scripts/DICE/98_case_figures.sh) and the supplementary tables.
+#
 # Usage: bash scripts/87_figs_export.sh
 set -eu
 cd /mnt/data1/home/mirahan/GrASE_simulation
-mkdir -p figs/eps figs/svg figs/png600
+OUT=/mnt/data1/home/mirahan/DICE_primary/GrASE_figures_tables
+mkdir -p $OUT
 
 export_one () {
   local pdf="$1" base
   base=$(basename "${pdf%.pdf}")
-  pdftops   -eps "$pdf" "figs/eps/$base.eps"
-  pdftocairo -svg "$pdf" "figs/svg/$base.svg"
+  cp -p "$pdf" "$OUT/$base.pdf"
+  pdftops   -eps "$pdf" "$OUT/$base.eps"
+  pdftocairo -svg "$pdf" "$OUT/$base.svg"
   # -singlefile keeps the name as given; pdftocairo would otherwise append -1.
-  pdftocairo -png -r 600 -singlefile "$pdf" "figs/png600/$base"
+  pdftocairo -png -r 600 -singlefile "$pdf" "$OUT/$base"
   printf "  %-40s eps %-6s svg %-6s png %s\n" "$base" \
-         "$(stat -c %s "figs/eps/$base.eps" | numfmt --to=iec)" \
-         "$(stat -c %s "figs/svg/$base.svg" | numfmt --to=iec)" \
-         "$(stat -c %s "figs/png600/$base.png" | numfmt --to=iec)"
+         "$(stat -c %s "$OUT/$base.eps" | numfmt --to=iec)" \
+         "$(stat -c %s "$OUT/$base.svg" | numfmt --to=iec)" \
+         "$(stat -c %s "$OUT/$base.png" | numfmt --to=iec)"
 }
 
 echo "=== main panels ==="
@@ -57,12 +62,7 @@ for f in figs/ENSG00000204472.13.pdf figs/ENSG00000204472.13.tx.pdf; do
     || echo "  MISSING $f -- run Rscript ~/GrASE/Rpkg/scripts/plot_aif1_fig1.R"
 done
 
-echo "=== DICE gene case-study panels ==="
-# Written by ~/DICE/regen_fig9_fig10.sh (plot_test_results.py). They live in the
-# DICE tree because that is where their inputs are; only the exports land here.
-for f in ~/DICE/fig_merged/AIF1_ev11.pdf ~/DICE/fig_merged/ARHGAP9_ev73.pdf; do
-  [ -f "$f" ] && export_one "$f" || echo "  MISSING $f -- run ~/DICE/regen_fig9_fig10.sh"
-done
+## The DICE gene case-study panels are written to $OUT by ~/GrASE/scripts/DICE/98_case_figures.sh.
 
 echo "=== hand-built SVG figures (graphical abstract, toy graph, subgraph) ==="
 # These are written as SVG directly, not through a plotting device, so there is
@@ -73,14 +73,14 @@ for f in figs/graphical_abstract.svg figs/toy_grase_graph.svg figs/aif1_subgraph
   [ -f "$f" ] || continue
   b=$(basename "${f%.svg}")
   "$CPY" -c "import cairosvg
-cairosvg.svg2eps(url='$f', write_to='figs/eps/$b.eps')
-cairosvg.svg2pdf(url='$f', write_to='figs/$b.pdf')
-cairosvg.svg2png(url='$f', write_to='figs/png600/$b.png', dpi=600, scale=600/96)"
-  cp -f "$f" "figs/svg/$b.svg"
+cairosvg.svg2eps(url='$f', write_to='$OUT/$b.eps')
+cairosvg.svg2pdf(url='$f', write_to='$OUT/$b.pdf')
+cairosvg.svg2png(url='$f', write_to='$OUT/$b.png', dpi=600, scale=600/96)"
+  cp -f "$f" "$OUT/$b.svg"
   printf "  %-46s eps %-6s svg (source)\n" "$b" \
-         "$(stat -c %s "figs/eps/$b.eps" | numfmt --to=iec)"
+         "$(stat -c %s "$OUT/$b.eps" | numfmt --to=iec)"
 done
 
 echo
-echo "eps: $(ls -1 figs/eps/*.eps | wc -l)   svg: $(ls -1 figs/svg/*.svg | wc -l)   png600: $(ls -1 figs/png600/*.png | wc -l)"
+echo "in $OUT -- pdf: $(ls -1 $OUT/*.pdf | wc -l)   eps: $(ls -1 $OUT/*.eps | wc -l)   svg: $(ls -1 $OUT/*.svg | wc -l)   png: $(ls -1 $OUT/*.png | wc -l)"
 echo "Not covered: Figure 2 (the algorithm pseudocode), which is not script-drawn."
