@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """One SVG per manuscript figure, in figs/manuscript_svg/.
 
-Script-drawn figures come from the figs/svg/ exports (87_figs_export.sh, run
-it first). Figures 6 and 7 are cropped to what the manuscript shows. Figures assembled by
+Script-drawn figures come from the SVG exports in ~/DICE_primary/GrASE_figures_tables
+(87_figs_export.sh and ~/GrASE/scripts/DICE/98_case_figures.sh, run them first). Figures 6 and 7 are cropped to what the manuscript shows. Figures assembled by
 hand in the manuscript (graphical abstract, 1, 2 and 5) have no exported master, so their SVG is
 taken from the manuscript docx itself; Word stores those with embedded raster
 images, so they are not fully vector.
@@ -12,7 +12,7 @@ Usage: python3 -I scripts/88_manuscript_svg.py [manuscript.docx]
 import os, re, shutil, sys, zipfile
 os.chdir("/mnt/data1/home/mirahan/GrASE_simulation")
 DOCX = sys.argv[1] if len(sys.argv) > 1 else "/mnt/data1/home/mirahan/GrASE/Bioinformatics_manuscript.updated.docx"
-S, OUT = "figs/svg", "figs/manuscript_svg"
+S, OUT = "/mnt/data1/home/mirahan/DICE_primary/GrASE_figures_tables", "figs/manuscript_svg"
 os.makedirs(OUT, exist_ok=True)
 
 def nested(f, tag, x, y):
@@ -46,8 +46,8 @@ def crop(src, box, out, labels=(), fs=16):
 def copy(src, out):
     shutil.copy(os.path.join(S, src), os.path.join(OUT, out))
 
-copy("AIF1_ev11.svg", "Figure9_AIF1.svg")
-copy("ARHGAP9_ev73.svg", "Figure10_ARHGAP9.svg")
+copy("AIF1_ev6.svg", "Figure9_AIF1.svg")
+copy("ARHGAP9_ev41.svg", "Figure10_ARHGAP9.svg")
 ## Figures 6 and 7 are crops of an export, as placed in the manuscript:
 ## Figure 6 drops the Unit column, the title and the footnote and adds row
 ## labels; Figure 7 drops the title and the footnote. Boxes are in pt.
