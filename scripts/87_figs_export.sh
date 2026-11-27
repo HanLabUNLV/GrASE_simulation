@@ -20,7 +20,7 @@
 # Usage: bash scripts/87_figs_export.sh
 set -eu
 cd /mnt/data1/home/mirahan/GrASE_simulation
-OUT=/mnt/data1/home/mirahan/DICE_primary/GrASE_figures_tables
+OUT=/mnt/data1/home/mirahan/DICE/GrASE_figures_tables
 mkdir -p $OUT
 
 export_one () {

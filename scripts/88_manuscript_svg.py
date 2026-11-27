@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One SVG per manuscript figure, in figs/manuscript_svg/.
 
-Script-drawn figures come from the SVG exports in ~/DICE_primary/GrASE_figures_tables
+Script-drawn figures come from the SVG exports in ~/DICE/GrASE_figures_tables
 (87_figs_export.sh and ~/GrASE/scripts/DICE/98_case_figures.sh, run them first). Figures 6 and 7 are cropped to what the manuscript shows. Figures assembled by
 hand in the manuscript (graphical abstract, 1, 2 and 5) have no exported master, so their SVG is
 taken from the manuscript docx itself; Word stores those with embedded raster
@@ -12,7 +12,7 @@ Usage: python3 -I scripts/88_manuscript_svg.py [manuscript.docx]
 import os, re, shutil, sys, zipfile
 os.chdir("/mnt/data1/home/mirahan/GrASE_simulation")
 DOCX = sys.argv[1] if len(sys.argv) > 1 else "/mnt/data1/home/mirahan/GrASE/Bioinformatics_manuscript.updated.docx"
-S, OUT = "/mnt/data1/home/mirahan/DICE_primary/GrASE_figures_tables", "figs/manuscript_svg"
+S, OUT = "/mnt/data1/home/mirahan/DICE/GrASE_figures_tables", "figs/manuscript_svg"
 os.makedirs(OUT, exist_ok=True)
 
 def nested(f, tag, x, y):
