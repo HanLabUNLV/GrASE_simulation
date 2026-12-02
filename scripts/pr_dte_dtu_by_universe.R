@@ -42,6 +42,8 @@ disp <- function(x) {
   x <- sub("^GrASE_merged_default$", "GrASE (default)", x)
   sub("^GrASE_merged_", "GrASE_", sub("^GrASE_merged_all$", "GrASE_dpi0", x))
 }
+## Draw order: the default call rule last, so its curve sits on top (as plot_palette.R on_top()).
+on_top <- function(x, top = "GrASE_merged_default") c(setdiff(x, top), intersect(x, top))
 LVLAB <- c(unit = "Unit", transcript_strict = "transcript_strict",
            transcript_tolerant = "transcript_tolerant", gene = "Gene")
 
@@ -76,7 +78,7 @@ for (dev_i in 1:1) {
              ylab = "Precision", main = sprintf("%s -- %s", categ,
              ifelse(is.na(LVLAB[lv]), lv, LVLAB[lv])))
         if (!nrow(d)) { text(0.5, 0.5, "no data", col = "grey60"); next }
-        for (tl in unique(d$tool)) {
+        for (tl in on_top(unique(d$tool))) {
           x <- d[d$tool == tl, ]; x <- x[order(x$recall), ]
           lines(x$recall, x$precision, col = COL[[tl]], lwd = 2)
           points(x$recall, x$precision, col = COL[[tl]], pch = 19, cex = 0.55)

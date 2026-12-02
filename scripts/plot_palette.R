@@ -57,6 +57,9 @@ MAIN_TOOLS <- c("GrASE_merged_all", "GrASE_merged_eff0.3", "GrASE_merged_default
                 "GrASE_merged_eff0.5", "GrASE_merged_eff1.0",
                 "DEXSeq", "MAJIQ_C0.10", "MAJIQ_C0.20",
                 "rMATS", "rMATS_dpsi0.1", "rMATS_dpsi0.2")
+# Draw order: exontest.R's default call rule last, so its curve sits on top of the others.
+on_top <- function(x, top = "GrASE_merged_default") c(setdiff(x, top), intersect(x, top))
+
 COL_MAIN <- COL
 COL_MAIN[c("GrASE_merged_all", "GrASE_merged_eff0.3", "GrASE_merged_default",
            "GrASE_merged_eff0.5", "GrASE_merged_eff1.0")] <-

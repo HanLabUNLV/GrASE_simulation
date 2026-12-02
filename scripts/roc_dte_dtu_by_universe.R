@@ -74,7 +74,7 @@ for (dev_i in 1:1) {
         ## chance line, for reference only; at these axis limits it is nearly flat
         abline(0, 1, col = "grey80", lty = 3)
         if (!nrow(x)) { text(xmax[li]/2, ymax[li]/2, "no data", col = "grey60"); next }
-        for (tl in unique(x$tool)) {
+        for (tl in on_top(unique(x$tool))) {
           z <- x[x$tool == tl, ]; z <- z[order(z$FPR, z$TPR), ]
           lines(z$FPR, z$TPR, col = COL[[tl]], lwd = 2)
           points(z$FPR, z$TPR, col = COL[[tl]], pch = 19, cex = 0.55)

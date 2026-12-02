@@ -192,7 +192,7 @@ for (dev_i in 1:1) {
     pf <- tab[tab$universe == uni & tab$category == cc, ]
     plot(NA, xlim = XL, ylim = YL,
          xlab = "recall", ylab = "precision", main = cc)
-    for (nm in unique(pf$model)) {
+    for (nm in c(setdiff(unique(pf$model), "EBapprox"), intersect(unique(pf$model), "EBapprox"))) {  # default model drawn last, on top
       x <- pf[pf$model == nm, ]; x <- x[order(x$recall), ]
       lines(x$recall, x$precision, col = COL[[nm]], lwd = 2)
       points(x$recall, x$precision, col = COL[[nm]], pch = 19, cex = 0.7)

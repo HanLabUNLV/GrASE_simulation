@@ -83,7 +83,7 @@ else png(file.path(B,sprintf("plots/roc_partial.GT_rule.%s%s%s.png",TAG,SUF,S$su
          units="in", res=300)
 par(mfrow=c(1,2), mar=c(4.6,4.8,3.2,1), oma=c(2.0,0,1.6,0))
 for (cfg in list(c(TXLV, sprintf("transcript space (%s FP rule)",TAG)), c("gene","gene space"))) {
-  d <- get(cfg[1], U); tl <- intersect(TOOLS, d$tool)
+  d <- get(cfg[1], U); tl <- on_top(intersect(TOOLS, d$tool))
   plot(NA, xlim=c(0,max(d$FPR)*1.06), ylim=c(0,max(d$TPR)*1.08), xaxs="i", yaxs="i",
        xlab="FPR", ylab="TPR", main=cfg[2])
   grid(col="grey92", lty=1)
@@ -109,7 +109,7 @@ par(mfrow=c(1,3), mar=c(4.6,4.8,3.2,1), oma=c(2.0,0,1.6,0))
 for (cfg in list(c("transcript_strict","transcript space (strict FP rule)"),
                  c("transcript_tolerant","transcript space (tolerant FP rule)"),
                  c("gene","gene space"))) {
-  d <- get(cfg[1], U); tl <- intersect(TOOLS, d$tool)
+  d <- get(cfg[1], U); tl <- on_top(intersect(TOOLS, d$tool))
   plot(NA, xlim=c(0,max(d$FPR)*1.06), ylim=c(0,max(d$TPR)*1.08), xaxs="i", yaxs="i",
        xlab="FPR", ylab="TPR", main=cfg[2])
   grid(col="grey92", lty=1)

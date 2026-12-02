@@ -802,7 +802,7 @@ for (uni in c("restricted","full")) {
     plot(NA, xlim=c(0,1), ylim=c(0,1), xlab="Recall", ylab="Precision",
          main=sprintf("%s (%s)%s", lvlab(lv), uni, if (lv == "unit") "  within-GrASE" else ""))
     abline(0,1,col="grey80",lty=3)
-    for (tl in unique(d$tool)) {
+    for (tl in on_top(unique(d$tool))) {
       dd <- d[d$tool == tl, ]; dd <- dd[order(dd$recall), ]
       lines(dd$recall, dd$precision, col=S$col[tl], lty=1, lwd=2)
       points(dd$recall, dd$precision, col=S$col[tl], pch=16, cex=0.8)
