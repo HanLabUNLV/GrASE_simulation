@@ -51,7 +51,7 @@ plab <- function(x) ifelse(x == "GrASE_nestedBH", "GrASE (nested BH)",
 # Main-text figures show GrASE as one |effect_size| sweep on plain BH; the nested
 # BH and delta_pi curves go to the supplementary copy (*.supp.pdf). The sweep is
 # eff0 (no effect-size gate) -> eff0.3 -> eff0.4 (exontest.R's default) -> eff0.5 -> eff1.0, on a
-# red ramp that darkens with the gate. GrASE_merged_eff0.4 is the same call set
+# red ramp that darkens with the gate, except the default, which is black. GrASE_merged_eff0.4 is the same call set
 # as GrASE_merged_default and is not drawn twice.
 MAIN_TOOLS <- c("GrASE_merged_all", "GrASE_merged_eff0.3", "GrASE_merged_default",
                 "GrASE_merged_eff0.5", "GrASE_merged_eff1.0",
@@ -63,6 +63,7 @@ on_top <- function(x, top = "GrASE_merged_default") c(setdiff(x, top), intersect
 COL_MAIN <- COL
 COL_MAIN[c("GrASE_merged_all", "GrASE_merged_eff0.3", "GrASE_merged_default",
            "GrASE_merged_eff0.5", "GrASE_merged_eff1.0")] <-
-  c("#fcbba1", "#fc9272", "#fb6a4a", "#de2d26", "#67000d")
+  c("#fcbba1", "#fc9272", "#000000", "#de2d26", "#67000d")
+# The default is the one exception to the ramp: black, as in COL, so it stands out on top of the sweep.
 plab_main <- function(x) ifelse(x == "GrASE_merged_all", "GrASE_eff0",
                           ifelse(x == "GrASE_merged_default", "GrASE_eff0.4 (default)", plab(x)))

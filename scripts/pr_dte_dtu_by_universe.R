@@ -22,28 +22,14 @@ tab <- read.table(TAB, header = TRUE, sep = "\t", stringsAsFactors = FALSE)
 
 LEVELS <- c("unit","transcript_strict","transcript_tolerant","gene")
 
-## Styling copied verbatim from pr_curves_three_levels_gtrule.R so these panels
-## are colour-consistent with the sweep's own figures.
-COL <- c("GrASE_merged_default"="#000000", "GrASE_nestedBH"="#fec44f",
-         GrASE="#fb6a4a", "GrASE_merged_all"="#fb6a4a",
-         "GrASE_dpi0.1"="#de2d26", "GrASE_merged_dpi0.1"="#de2d26",
-         "GrASE_dpi0.2"="#a50f15", "GrASE_merged_dpi0.2"="#a50f15",
-         "GrASE_merged_eff0.5"="#f768a1", "GrASE_merged_eff1.0"="#ae017e",
-         "GrASE_internal"="#67000d", "GrASE_merged_internal"="#67000d",
-         DEXSeq="#3182bd",
-         MAJIQ_C0.10="#a1d99b", MAJIQ_C0.20="#238b45",
-         rMATS="#bcbddc",
-         "rMATS_dpsi0.1"="#756bb1", "rMATS_dpsi0.2"="#3f007d")
-PLOT_TOOLS <- setdiff(names(COL),
-                      c("GrASE", "GrASE_dpi0.1", "GrASE_dpi0.2",
-                        "GrASE_internal", "GrASE_merged_internal"))
-disp <- function(x) {
-  x <- sub("^GrASE_nestedBH$", "GrASE (nested BH)", x)
-  x <- sub("^GrASE_merged_default$", "GrASE (default)", x)
-  sub("^GrASE_merged_", "GrASE_", sub("^GrASE_merged_all$", "GrASE_dpi0", x))
-}
-## Draw order: the default call rule last, so its curve sits on top (as plot_palette.R on_top()).
-on_top <- function(x, top = "GrASE_merged_default") c(setdiff(x, top), intersect(x, top))
+## Styling from plot_palette.R, the same as the main figures (pr_curves_three_levels_gtrule.R):
+## the main copy draws MAIN_TOOLS (the |effect_size| sweep, default on top) in COL_MAIN with plab_main();
+## the .supp copy adds the nested BH and delta_pi curves, in COL with plab().
+source(file.path(BASE, "scripts/plot_palette.R"))       # COL, COL_MAIN, MAIN_TOOLS, plab, plab_main, on_top
+SUPP_TOOLS <- setdiff(names(COL), c("GrASE", "GrASE_dpi0.1", "GrASE_dpi0.2",
+                                    "GrASE_internal", "GrASE_merged_internal"))
+SETS <- list(main = list(tools = MAIN_TOOLS, col = COL_MAIN, lab = plab_main, suf = ""),
+             supp = list(tools = SUPP_TOOLS, col = COL, lab = plab, suf = ".supp"))
 LVLAB <- c(unit = "Unit", transcript_strict = "transcript_strict",
            transcript_tolerant = "transcript_tolerant", gene = "Gene")
 
@@ -52,12 +38,12 @@ LVLAB <- c(unit = "Unit", transcript_strict = "transcript_strict",
 FAMS <- list(list(tag = "pr_dte_dtu", cats = c("DTE", "DTU")),
              list(tag = "pr_all",     cats = "ALL"))
 
-for (fam in FAMS) {
+for (S in SETS) for (fam in FAMS) {
  CATS <- fam$cats
  for (uni in c("full", "restricted")) {
   W <- 4.0 * length(LEVELS); H <- if (length(CATS) == 2) 8.2 else 5.0
 for (dev_i in 1:1) {
-    f <- file.path(BASE, sprintf("plots/%s.%s.%s", fam$tag, uni,
+    f <- file.path(BASE, sprintf("plots/%s.%s%s.%s", fam$tag, uni, S$suf,
                                  if (dev_i == 1) "pdf" else "png"))
     if (dev_i == 1) pdf(f, width = W, height = H)
     else png(f, width = W, height = H, units = "in", res = 300)
@@ -69,7 +55,7 @@ for (dev_i in 1:1) {
     for (categ in CATS) {
       for (lv in LEVELS) {
         d <- tab[tab$level == lv & tab$universe == uni & tab$category == categ, ]
-        d <- d[d$tool %in% PLOT_TOOLS, ]
+        d <- d[d$tool %in% S$tools, ]
         ## Match pr_curves_three_levels_gtrule.R: start at padj 0.001 (1e-4 trimmed,
         ## MAJIQ keeps its probability grid); UNIT is a within-GrASE view.
         d <- d[!grepl("^MAJIQ", d$tool) & d$thr >= 0.001 | grepl("^MAJIQ", d$tool), ]
@@ -80,8 +66,8 @@ for (dev_i in 1:1) {
         if (!nrow(d)) { text(0.5, 0.5, "no data", col = "grey60"); next }
         for (tl in on_top(unique(d$tool))) {
           x <- d[d$tool == tl, ]; x <- x[order(x$recall), ]
-          lines(x$recall, x$precision, col = COL[[tl]], lwd = 2)
-          points(x$recall, x$precision, col = COL[[tl]], pch = 19, cex = 0.55)
+          lines(x$recall, x$precision, col = S$col[[tl]], lwd = 2)
+          points(x$recall, x$precision, col = S$col[[tl]], pch = 19, cex = 0.55)
         }
       }
     }
@@ -89,8 +75,8 @@ for (dev_i in 1:1) {
     ## one shared legend for all eight panels
     par(fig = c(0, 1, 0, 1), oma = c(0, 0, 0, 0), mar = c(0, 0, 0, 0), new = TRUE)
     plot(0, 0, type = "n", bty = "n", xaxt = "n", yaxt = "n")
-    tl_in <- intersect(PLOT_TOOLS, unique(tab$tool))
-    legend("bottom", legend = disp(tl_in), col = unname(COL[tl_in]),
+    tl_in <- intersect(S$tools, unique(tab$tool))
+    legend("bottom", legend = S$lab(tl_in), col = unname(S$col[tl_in]),
            lwd = 2, pch = 19, pt.cex = 0.6, horiz = FALSE, ncol = 5,
            bty = "n", cex = 0.78,
            inset = c(0, if (length(CATS) == 2) 0.005 else 0.03))
@@ -98,6 +84,6 @@ for (dev_i in 1:1) {
           side = 3, line = 1.0, outer = TRUE, cex = 1.0, font = 2)
     invisible(dev.off())
   }
-  cat(sprintf("wrote plots/%s.%s.{pdf,png}\n", fam$tag, uni))
+  cat(sprintf("wrote plots/%s.%s%s.pdf\n", fam$tag, uni, S$suf))
  }
 }

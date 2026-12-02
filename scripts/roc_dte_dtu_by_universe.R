@@ -30,9 +30,12 @@ tab <- read.table(file.path(B, "results/eval_metricfair/pr_three_levels.GT_rule.
 LEVELS <- c("unit","transcript_strict","transcript_tolerant","gene")
 LVLAB  <- c(unit = "Unit", transcript_strict = "transcript_strict",
             transcript_tolerant = "transcript_tolerant", gene = "Gene")
+## As the main figures: MAIN_TOOLS in COL_MAIN with plab_main(); the .supp copy adds nested BH and delta_pi.
 PLOT_TOOLS <- setdiff(names(COL),
                       c("GrASE", "GrASE_dpi0.1", "GrASE_dpi0.2",
                         "GrASE_internal", "GrASE_merged_internal"))
+SETS <- list(main = list(tools = MAIN_TOOLS, col = COL_MAIN, lab = plab_main, suf = ""),
+             supp = list(tools = PLOT_TOOLS, col = COL, lab = plab, suf = ".supp"))
 
 d <- subset(tab, category %in% c("DTE","DTU") & level %in% LEVELS &
                  !is.na(n_neg) & n_neg > 0 & !is.na(n_pos) & n_pos > 0 &
@@ -46,8 +49,8 @@ d$TPR <- d$TP / d$n_pos
 d <- d[!grepl("^MAJIQ", d$tool) & d$thr >= 0.001 | grepl("^MAJIQ", d$tool), ]
 d <- d[d$level != "unit" | grepl("^GrASE", d$tool), ]
 
-for (uni in c("full","restricted")) {
-  du <- subset(d, universe == uni)
+for (S in SETS) for (uni in c("full","restricted")) {
+  du <- subset(d, universe == uni & tool %in% S$tools)
   ## shared x-limit per column (level), across both category rows
   xmax <- sapply(LEVELS, function(lv) {
     v <- du$FPR[du$level == lv]; if (!length(v)) 1 else max(v) * 1.05 })
@@ -56,7 +59,7 @@ for (uni in c("full","restricted")) {
 
   W <- 4.0 * length(LEVELS); H <- 8.2
 for (dev_i in 1:1) {
-    f <- file.path(B, sprintf("plots/roc_dte_dtu.%s.%s", uni,
+    f <- file.path(B, sprintf("plots/roc_dte_dtu.%s%s.%s", uni, S$suf,
                               if (dev_i == 1) "pdf" else "png"))
     if (dev_i == 1) pdf(f, width = W, height = H)
     else png(f, width = W, height = H, units = "in", res = 300)
@@ -76,16 +79,16 @@ for (dev_i in 1:1) {
         if (!nrow(x)) { text(xmax[li]/2, ymax[li]/2, "no data", col = "grey60"); next }
         for (tl in on_top(unique(x$tool))) {
           z <- x[x$tool == tl, ]; z <- z[order(z$FPR, z$TPR), ]
-          lines(z$FPR, z$TPR, col = COL[[tl]], lwd = 2)
-          points(z$FPR, z$TPR, col = COL[[tl]], pch = 19, cex = 0.55)
+          lines(z$FPR, z$TPR, col = S$col[[tl]], lwd = 2)
+          points(z$FPR, z$TPR, col = S$col[[tl]], pch = 19, cex = 0.55)
         }
       }
     }
 
     par(fig = c(0,1,0,1), oma = c(0,0,0,0), mar = c(0,0,0,0), new = TRUE)
     plot(0, 0, type = "n", bty = "n", xaxt = "n", yaxt = "n")
-    tl_in <- intersect(PLOT_TOOLS, unique(du$tool))
-    legend("bottom", legend = plab(tl_in), col = unname(COL[tl_in]),
+    tl_in <- intersect(S$tools, unique(du$tool))
+    legend("bottom", legend = S$lab(tl_in), col = unname(S$col[tl_in]),
            lwd = 2, pch = 19, pt.cex = 0.6, ncol = 5, bty = "n",
            cex = 0.78, inset = c(0, 0.042))
     mtext(sprintf("Partial ROC by evaluation level, %s universe (GT_rule). Axes zoomed to the operating quadrant; AUC not computable.", uni),
@@ -94,5 +97,5 @@ for (dev_i in 1:1) {
           side = 1, line = 2.6, outer = TRUE, cex = 0.72, col = "#555555")
     invisible(dev.off())
   }
-  cat(sprintf("wrote plots/roc_dte_dtu.%s.{pdf,png}\n", uni))
+  cat(sprintf("wrote plots/roc_dte_dtu.%s%s.pdf\n", uni, S$suf))
 }
