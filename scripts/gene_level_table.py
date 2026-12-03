@@ -36,13 +36,13 @@ BASE = "/mnt/data1/home/mirahan/GrASE_simulation"
 OUT = os.path.join(BASE, "results/eval_metricfair")
 SWEEP = os.path.join(OUT, "pr_three_levels.GT_rule.txt")
 
-THR = {"GrASE_merged_all": "0.01",
+THR = {"GrASE_merged_default": "0.01", "GrASE_merged_all": "0.01",
        "GrASE_merged_dpi0.1": "0.01", "GrASE_merged_dpi0.2": "0.01",
        "GrASE_merged_internal": "0.01",
        "MAJIQ_C0.10": "0.95", "MAJIQ_C0.20": "0.95",
        "DEXSeq": "0.01", "rMATS": "0.01",
        "rMATS_dpsi0.1": "0.01", "rMATS_dpsi0.2": "0.01"}
-ORDER = ["GrASE_merged_all", "GrASE_merged_dpi0.1", "GrASE_merged_dpi0.2",
+ORDER = ["GrASE_merged_default", "GrASE_merged_all", "GrASE_merged_dpi0.1", "GrASE_merged_dpi0.2",
          "GrASE_merged_internal",
          "MAJIQ_C0.10", "MAJIQ_C0.20", "DEXSeq",
          "rMATS", "rMATS_dpsi0.1", "rMATS_dpsi0.2"]

@@ -33,10 +33,9 @@ SETS <- list(main = list(tools = MAIN_TOOLS, col = COL_MAIN, lab = plab_main, su
 LVLAB <- c(unit = "Unit", transcript_strict = "transcript_strict",
            transcript_tolerant = "transcript_tolerant", gene = "Gene")
 
-## Two figure families in the same style: the DTE/DTU contrast as two rows,
-## and ALL on its own as a single row. Same columns, same colours, same axes.
-FAMS <- list(list(tag = "pr_dte_dtu", cats = c("DTE", "DTU")),
-             list(tag = "pr_all",     cats = "ALL"))
+## The DTE/DTU contrast as two rows. ALL is the full-universe row of
+## pr_three_levels.GT_rule, so it is not drawn again here.
+FAMS <- list(list(tag = "pr_dte_dtu", cats = c("DTE", "DTU")))
 
 for (S in SETS) for (fam in FAMS) {
  CATS <- fam$cats

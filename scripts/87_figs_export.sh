@@ -1,20 +1,13 @@
 #!/bin/bash
-# Export every figure PDF to the two formats the submission needs.
+# Copy every figure PDF to the shared folder with an SVG made from it.
 #
-#   EPS  for the journal.
-#   SVG  for PowerPoint. PowerPoint CANNOT import EPS -- Office disabled it in a
-#        2017 security update -- but Office 2016 and later insert SVG as true
-#        vector, so it scales in a slide with no quality loss.
-#   PNG  600 dpi, for anywhere vector is awkward: the dispersion scatters carry
-#        29k points each and their SVG runs to 13-15 MB, which PowerPoint opens
-#        but redraws slowly.
+#   PDF  the file the plotting script writes.
+#   SVG  for Word and PowerPoint, which insert SVG as true vector (PowerPoint
+#        cannot import EPS). pdftocairo converts it from the PDF.
 #
-# PDF stays the master and both are derived from it. EPS has no transparency and
-# R's postscript() device cannot do alpha at all, so drawing EPS directly would
-# silently drop the shading in the dispersion scatters; pdftops flattens it
-# instead. The plotting scripts now write PDF only.
+# No PNG or EPS copies are made.
 #
-# Every format, the PDF master included, goes to one flat folder shared with the DICE figures
+# Both formats go to one flat folder shared with the DICE figures
 # (~/GrASE/scripts/DICE/98_case_figures.sh) and the supplementary tables.
 #
 # Usage: bash scripts/87_figs_export.sh
@@ -27,22 +20,16 @@ export_one () {
   local pdf="$1" base
   base=$(basename "${pdf%.pdf}")
   cp -p "$pdf" "$OUT/$base.pdf"
-  pdftops   -eps "$pdf" "$OUT/$base.eps"
   pdftocairo -svg "$pdf" "$OUT/$base.svg"
-  # -singlefile keeps the name as given; pdftocairo would otherwise append -1.
-  pdftocairo -png -r 600 -singlefile "$pdf" "$OUT/$base"
-  printf "  %-40s eps %-6s svg %-6s png %s\n" "$base" \
-         "$(stat -c %s "$OUT/$base.eps" | numfmt --to=iec)" \
-         "$(stat -c %s "$OUT/$base.svg" | numfmt --to=iec)" \
-         "$(stat -c %s "$OUT/$base.png" | numfmt --to=iec)"
+  printf "  %-40s svg %s\n" "$base" "$(stat -c %s "$OUT/$base.svg" | numfmt --to=iec)"
 }
 
 echo "=== main panels ==="
 for f in plots/pr_three_levels.GT_rule*.pdf \
-         plots/confusion_three_levels.GT_rule*.pdf \
+         plots/confusion_full.pdf plots/perf_restricted.pdf \
          plots/pr_models.GT_rule.*.pdf plots/delta_sweep.GT_rule.*.pdf \
          plots/roc_partial.GT_rule.*.pdf \
-         plots/pr_dte_dtu.*.pdf plots/pr_all.*.pdf plots/roc_dte_dtu.*.pdf \
+         plots/pr_dte_dtu.*.pdf plots/roc_dte_dtu.*.pdf \
          plots/cross/01_pr_curves*.pdf plots/cross/06_confusion_counts_padj0.01.pdf \
          plots/dte_fp_example_*.pdf; do
   [ -f "$f" ] && export_one "$f"
@@ -65,22 +52,17 @@ done
 ## The DICE gene case-study panels are written to $OUT by ~/GrASE/scripts/DICE/98_case_figures.sh.
 
 echo "=== hand-built SVG figures (graphical abstract, toy graph, subgraph) ==="
-# These are written as SVG directly, not through a plotting device, so there is
-# no PDF master. cairosvg renders them to true vector EPS and PDF from the same
-# source; rewriting the generators to emit PostScript natively would buy nothing.
+# These are written as SVG directly, not through a plotting device, so the
+# source is copied as is and cairosvg renders the PDF from it.
 CPY=/mnt/data1/home/mirahan/miniconda3/envs/pdf/bin/python
 for f in figs/graphical_abstract.svg figs/toy_grase_graph.svg figs/aif1_subgraph_R14.svg; do
   [ -f "$f" ] || continue
   b=$(basename "${f%.svg}")
-  "$CPY" -c "import cairosvg
-cairosvg.svg2eps(url='$f', write_to='$OUT/$b.eps')
-cairosvg.svg2pdf(url='$f', write_to='$OUT/$b.pdf')
-cairosvg.svg2png(url='$f', write_to='$OUT/$b.png', dpi=600, scale=600/96)"
+  "$CPY" -c "import cairosvg; cairosvg.svg2pdf(url='$f', write_to='$OUT/$b.pdf')"
   cp -f "$f" "$OUT/$b.svg"
-  printf "  %-46s eps %-6s svg (source)\n" "$b" \
-         "$(stat -c %s "$OUT/$b.eps" | numfmt --to=iec)"
+  printf "  %-46s svg (source)\n" "$b"
 done
 
 echo
-echo "in $OUT -- pdf: $(ls -1 $OUT/*.pdf | wc -l)   eps: $(ls -1 $OUT/*.eps | wc -l)   svg: $(ls -1 $OUT/*.svg | wc -l)   png: $(ls -1 $OUT/*.png | wc -l)"
+echo "in $OUT -- pdf: $(ls -1 $OUT/*.pdf | wc -l)   svg: $(ls -1 $OUT/*.svg | wc -l)"
 echo "Not covered: Figure 2 (the algorithm pseudocode), which is not script-drawn."

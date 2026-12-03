@@ -70,7 +70,16 @@ get <- function(lv, U="full"){ d <- tab[tab$level==lv & tab$universe==U & tab$ca
 ## Use tolerant to compare tools on decision quality; strict is the resolution
 ## penalty shown alongside. The gene panel is identical in both files (gene
 ## level has no strict/tolerant split).
-W <- 10.9; H <- 5.6
+## One legend for both panels, under them, in the order of TOOLS (lines and points as drawn).
+## The outer bottom margin holds it, with the footnote below it on the last line.
+W <- 10.9; H <- 6.2
+shared_legend <- function(tools, cols, lab) {
+  par(fig = c(0, 1, 0, 1), oma = c(0, 0, 0, 0), mar = c(0, 0, 0, 0), new = TRUE)
+  plot.new()
+  legend("bottom", inset = c(0, 0.045), legend = lab(tools), col = cols[tools], lwd = 2, pch = 16,
+         ncol = ceiling(length(tools) / 2), bty = "n", cex = 0.78, x.intersp = 0.6,
+         text.width = 1.08 * max(strwidth(lab(tools), cex = 0.78)))
+}
 for (S in SETS) {
 TOOLS <- S$tools; COLS <- S$col; LAB <- S$lab
 for (U in c("full","restricted")) {
@@ -81,7 +90,7 @@ for (dev_i in 1:1) {
 if (dev_i == 1) pdf(file.path(B,sprintf("plots/roc_partial.GT_rule.%s%s%s.pdf",TAG,SUF,S$suf)), width=W, height=H)
 else png(file.path(B,sprintf("plots/roc_partial.GT_rule.%s%s%s.png",TAG,SUF,S$suf)), width=W, height=H,
          units="in", res=300)
-par(mfrow=c(1,2), mar=c(4.6,4.8,3.2,1), oma=c(2.0,0,1.6,0))
+par(mfrow=c(1,2), mar=c(4.6,4.8,3.2,1), oma=c(5.0,0,1.6,0))
 for (cfg in list(c(TXLV, sprintf("transcript space (%s FP rule)",TAG)), c("gene","gene space"))) {
   d <- get(cfg[1], U); tl <- on_top(intersect(TOOLS, d$tool))
   plot(NA, xlim=c(0,max(d$FPR)*1.06), ylim=c(0,max(d$TPR)*1.08), xaxs="i", yaxs="i",
@@ -89,12 +98,12 @@ for (cfg in list(c(TXLV, sprintf("transcript space (%s FP rule)",TAG)), c("gene"
   grid(col="grey92", lty=1)
   for (t in tl){ z <- d[d$tool==t,]; z <- z[order(z$FPR),]
     lines(z$FPR,z$TPR,col=COLS[t],lwd=2.2); points(z$FPR,z$TPR,col=COLS[t],pch=16,cex=0.85) }
-  legend("bottomright", legend=LAB(tl), col=COLS[tl], lwd=2, bty="n", cex=0.66)
 }
 mtext(sprintf("Partial ROC (%s universe): TPR vs FPR, curves start at padj 0.001 (MAJIQ prob 0.99) and loosen. UP-AND-LEFT is better.", U),
       outer=TRUE, cex=0.85, font=2)
 mtext(S$note,
-      side=1, outer=TRUE, cex=0.62, line=0.3, font=3)
+      side=1, outer=TRUE, cex=0.62, line=4.0, font=3)
+shared_legend(TOOLS, COLS, LAB)
 invisible(dev.off())
 }
 cat(sprintf("wrote plots/roc_partial.GT_rule.%s%s%s.pdf\n", TAG, SUF, S$suf))
@@ -105,7 +114,7 @@ cat(sprintf("wrote plots/roc_partial.GT_rule.%s%s%s.pdf\n", TAG, SUF, S$suf))
 for (U in c("full","restricted")) {
 SUF <- if (U == "full") "" else ".restricted"
 pdf(file.path(B,sprintf("plots/roc_partial.GT_rule.all3%s%s.pdf",SUF,S$suf)), width=15.6, height=H)
-par(mfrow=c(1,3), mar=c(4.6,4.8,3.2,1), oma=c(2.0,0,1.6,0))
+par(mfrow=c(1,3), mar=c(4.6,4.8,3.2,1), oma=c(5.0,0,1.6,0))
 for (cfg in list(c("transcript_strict","transcript space (strict FP rule)"),
                  c("transcript_tolerant","transcript space (tolerant FP rule)"),
                  c("gene","gene space"))) {
@@ -115,12 +124,12 @@ for (cfg in list(c("transcript_strict","transcript space (strict FP rule)"),
   grid(col="grey92", lty=1)
   for (t in tl){ z <- d[d$tool==t,]; z <- z[order(z$FPR),]
     lines(z$FPR,z$TPR,col=COLS[t],lwd=2.2); points(z$FPR,z$TPR,col=COLS[t],pch=16,cex=0.85) }
-  legend("bottomright", legend=LAB(tl), col=COLS[tl], lwd=2, bty="n", cex=0.66)
 }
 mtext(sprintf("Partial ROC (%s universe): TPR vs FPR, curves start at padj 0.001 (MAJIQ prob 0.99) and loosen. UP-AND-LEFT is better.", U),
       outer=TRUE, cex=0.85, font=2)
 mtext(S$note,
-      side=1, outer=TRUE, cex=0.62, line=0.3, font=3)
+      side=1, outer=TRUE, cex=0.62, line=4.0, font=3)
+shared_legend(TOOLS, COLS, LAB)
 invisible(dev.off())
 cat(sprintf("wrote plots/roc_partial.GT_rule.all3%s%s.pdf\n", SUF, S$suf))
 }

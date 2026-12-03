@@ -841,47 +841,6 @@ dev.off()
 cat(sprintf("  wrote %s\n", fn))
 }
 
-## --- stacked TP / FN / FP bars at the operating points --------------------
-fn2 <- sprintf("plots/confusion_three_levels.GT_rule%s.pdf",
-               if (categ == "ALL") "" else paste0("_", categ))
-pdf(file.path(BASE, fn2), width = 14.6, height = 7.7)
-par(mfrow = c(2,4), mar = c(4,8.5,3,2.5), oma = c(3.1,0,1.6,0))
-op <- tab[tab$category == categ &
-          ((grepl("^GrASE|^DEXSeq|^rMATS", tab$tool) & tab$thr == 0.01) |
-           (grepl("MAJIQ", tab$tool) & tab$thr == 0.95)), ]
-BARCOL <- c(TP = "#1d9e75", FN = "#888780", FP = "#e24b4a")
-for (uni in c("restricted","full")) {
-  for (lv in LEVELS) {
-    d <- op[op$level == lv & op$universe == uni, ]
-    ord <- intersect(names(COL), PLOT_TOOLS)                     # user-selected tools only
-    if (lv == "unit") ord <- grep("^GrASE", ord, value = TRUE)  # unit: within-GrASE only
-    d <- d[match(ord, d$tool), ]; d <- d[!is.na(d$tool), ]
-    m <- rbind(TP = d$TP, FN = pmax(d$n_pos - d$TP, 0), FP = d$FP)
-    colnames(m) <- disp(d$tool)
-    bp <- barplot(m, horiz = TRUE, las = 1, col = BARCOL, border = "white",
-                  cex.names = 0.7, xlab = "count",
-                  main = sprintf("%s (%s)%s", lvlab(lv), uni, if (lv == "unit") "  within-GrASE" else ""))
-    tot <- colSums(m)
-    text(tot, bp, labels = format(tot, big.mark = ","), pos = 4, cex = 0.6, xpd = NA)
-    if (lv == "unit" && uni == "restricted")
-      legend("bottomright", legend = c("TP","FN","FP"), fill = BARCOL,
-             bty = "n", cex = 0.75, border = NA)
-  }
-}
-mtext(sprintf("Confusion counts at operating points -- category: %s", categ),
-      outer = TRUE, cex = 0.9, font = 2)
-mtext(paste0("unit = tested unit (within-GrASE only) | transcript_strict = charges every co-traveller | ",
-             "transcript_tolerant = forgives co-travellers riding a hit (same recall) | ",
-             "DTE/DTU panels use Background as the negative class; ALL is pooled"),
-      side = 1, outer = TRUE, cex = 0.6, line = 0.15)
-mtext(paste0("TOP ROW restricted universe (tool-specific negatives, WITHIN-TOOL only)",
-             "   |   BOTTOM ROW full universe (shared negatives, cross-tool)"),
-      side = 1, outer = TRUE, cex = 0.6, line = 0.85, font = 2)
-if (categ %in% c("DTE","DTU"))
-  mtext(paste0("positives = ", categ, " genes; negatives = Background genes ",
-               "(a Background call is a gene FP), so gene precision is informative here"),
-        side = 1, outer = TRUE, cex = 0.6, line = 1.55, font = 3)
-dev.off()
-cat(sprintf("  wrote %s\n", fn2))
+## The TP / FN / FP bars of the default calls are drawn by plot_confusion_default.R.
 }
 cat(sprintf("\nTable: %s\n", file.path(OUT, "pr_three_levels.GT_rule.txt")))
